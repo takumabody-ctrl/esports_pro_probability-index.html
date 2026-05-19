@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="ランク・練習時間・年齢からeスポーツプロになれる確率を統計的に計算する無料診断ツール。VALORANT/Apex/LoL/Fortnite対応。">
+<meta property="og:title" content="eスポーツ プロになれる確率 現実診断">
+<meta property="og:description" content="あなたがプロゲーマーになれる確率は？現実を知った上で夢を追う人が一番強い">
+<meta property="og:type" content="website">
+<title>eスポーツ プロになれる確率 現実診断｜VALORANT・Apex・LoL対応</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #14141a;
+  --card: #1a1a22;
+  --card-hover: #22222c;
+  --card-border: #2a2a35;
+  --green: #22c55e;
+  --green-light: #4ade80;
+  --green-dark: #15803d;
+  --gold: #ffd54a;
+  --gold-dark: #c8a02d;
+  --text: #f0f0f0;
+  --text-dim: #a0a0a8;
+  --muted: #6a6a72;
+  --yellow: #facc15;
+  --orange: #fb923c;
+  --red: #ef4444;
+  --purple: #a78bfa;
+  --blue: #60a5fa;
+  --cyan: #67e8f9;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  padding: 16px;
+  padding-bottom: 80px;
+  background:
+    linear-gradient(rgba(34,197,94,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,197,94,0.04) 1px, transparent 1px),
+    radial-gradient(ellipse at top, #0a1a14 0%, var(--bg) 60%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Animated grid overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background:
+    linear-gradient(rgba(34,197,94,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,197,94,0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+  animation: gridDrift 20s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 64px 64px, 64px 64px; }
+}
+
+.container {
+  max-width: 580px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 32px 8px 24px;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--green) 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+header .badge {
+  display: inline-block;
+  background: rgba(34,197,94,0.15);
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+  box-shadow: 0 0 12px rgba(34,197,94,0.4);
+}
+
+/* Game grid */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.game-card {
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.game-card:hover {
+  border-color: var(--green);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+
+.game-card.active {
+  border-color: var(--green);
+  background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(34,197,94,0.05));
+  box-shadow: 0 0 0 3px rgba(34,197,94,0.25), 0 0 20px rgba(34,197,94,0.3);
+}
+
+.game-card .icon { font-size: 1.6rem; line-height: 1; margin-bottom: 4px; display: block; }
+.game-card .name { font-size: 0.85rem; font-weight: 700; }
+
+/* Rank grid */
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.rank-btn {
+  padding: 10px 4px;
+  background: var(--bg2);
+  border: 2px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.rank-btn:hover { transform: translateY(-1px); }
+
+.rank-btn.active {
+  border-color: var(--rank-color, var(--green));
+  background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(34,197,94,0.05));
+  color: var(--rank-color, var(--green-light));
+  box-shadow: 0 0 12px var(--rank-color, rgba(34,197,94,0.4));
+}
+
+/* Option buttons */
+.opt-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opt-btn {
+  flex: 1 1 calc(33% - 4px);
+  padding: 10px 8px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.opt-btn:hover { border-color: var(--green); background: var(--card-hover); }
+
+.opt-btn.active {
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  border-color: var(--green);
+  color: white;
+  box-shadow: 0 2px 8px rgba(34,197,94,0.4);
+}
+
+.opt-btn.full { flex-basis: 100%; }
+
+/* Checkboxes */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+}
+
+.check-item:hover { border-color: var(--green); }
+
+.check-item.active {
+  border-color: var(--green);
+  background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(34,197,94,0.02));
+}
+
+.check-item .check-mark {
+  width: 22px; height: 22px;
+  background: var(--bg);
+  border: 2px solid var(--card-border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.check-item.active .check-mark {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+.check-item.active .check-mark::after { content: '✓'; font-weight: 900; }
+
+/* Calc button */
+.calc-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 24px rgba(34,197,94,0.4), 0 0 30px rgba(34,197,94,0.2);
+  transition: transform 0.1s, box-shadow 0.2s;
+  margin: 8px 0 14px;
+}
+
+.calc-btn:active { transform: scale(0.98); }
+.calc-btn:disabled {
+  background: var(--card);
+  box-shadow: none;
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+/* Loading screen */
+.loading-screen {
+  display: none;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.loading-screen.show { display: block; }
+
+.scan-text {
+  color: var(--green-light);
+  font-size: 1.1rem;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.15em;
+  margin-bottom: 30px;
+  animation: scanPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes scanPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.scan-bar-wrap {
+  height: 8px;
+  background: var(--bg2);
+  border-radius: 4px;
+  overflow: hidden;
+  max-width: 300px;
+  margin: 0 auto 20px;
+}
+
+.scan-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--gold), var(--green));
+  background-size: 200% 100%;
+  width: 0%;
+  border-radius: 4px;
+  transition: width 3s linear;
+  box-shadow: 0 0 12px var(--green);
+  animation: scanShift 1s linear infinite;
+}
+
+@keyframes scanShift {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.scan-bar-fill.fill { width: 100%; }
+
+.scan-detail {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  margin-top: 14px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Result screen */
+.result-screen { display: none; animation: fadeIn 0.5s ease; }
+.result-screen.show { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Main probability display */
+.main-prob {
+  background: linear-gradient(135deg, #0a1a14 0%, #051410 100%);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(34,197,94,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.main-prob::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 50%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.6; }
+}
+
+.main-prob .label-top {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.main-prob .label-top strong {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.main-prob .prob-num {
+  font-size: clamp(3.5rem, 18vw, 6rem);
+  font-weight: 900;
+  color: var(--prob-color, var(--green-light));
+  text-shadow: 0 0 32px var(--prob-color, rgba(34,197,94,0.6));
+  letter-spacing: -0.02em;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1;
+  position: relative;
+}
+
+.main-prob.flash {
+  animation: flashRed 0.6s ease 2;
+}
+
+@keyframes flashRed {
+  0%, 100% { background: linear-gradient(135deg, #0a1a14 0%, #051410 100%); }
+  50% { background: linear-gradient(135deg, #2a0a0a 0%, #1a0505 100%); }
+}
+
+.main-prob .prob-unit {
+  font-size: 1.5rem;
+  color: var(--text);
+  margin-top: 4px;
+  font-weight: 900;
+  position: relative;
+}
+
+.main-prob .prob-comment {
+  font-size: 1rem;
+  color: var(--gold);
+  margin-top: 14px;
+  position: relative;
+  font-weight: 700;
+}
+
+/* Comparison list */
+.compare-card {
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.compare-card h3 {
+  color: var(--gold);
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.compare-list {
+  list-style: none;
+}
+
+.compare-list li {
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+  animation: slideIn 0.5s ease backwards;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Radar chart */
+.radar-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.radar-card h3 {
+  color: var(--gold);
+  font-size: 1rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.radar-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.radar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.legend-dot.you { background: var(--green); }
+.legend-dot.pro { background: var(--gold); }
+
+/* Improvement list */
+.improve-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.improve-item {
+  background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(34,197,94,0.02));
+  border: 1px solid var(--green-dark);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.improve-item .num {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.improve-item .content .title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.improve-item .content .effect {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.improve-item .content .effect .arrow {
+  color: var(--green-light);
+  font-weight: 900;
+}
+
+.improve-item .content .effect .multiplier {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+/* Type card */
+.type-card {
+  background: linear-gradient(135deg, #1a1a14 0%, #0d0d0a 100%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 22px 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.type-card .type-icon {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+.type-card .type-name {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.type-card .type-desc {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+/* Reality list */
+.reality-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reality-item {
+  background: var(--bg2);
+  border-left: 4px solid var(--green);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.reality-item .num-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--green);
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  margin-right: 6px;
+}
+
+/* Encourage card */
+.encourage-card {
+  background: linear-gradient(135deg, #14140a 0%, #0a0a05 100%);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 24px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.encourage-card .quote {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 12px;
+  line-height: 1.5;
+  text-shadow: 0 0 16px rgba(255,213,74,0.3);
+}
+
+.encourage-card .body {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.encourage-card .body strong {
+  color: var(--green-light);
+}
+
+/* Section title */
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 16px 0 12px;
+}
+
+/* Share */
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.share-btn:active { transform: scale(0.98); }
+.share-btn.copy { border-color: var(--gold); color: var(--gold); }
+.share-btn.x { background: #000; border-color: #fff; }
+
+.retry-btn {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 8px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Footer */
+footer {
+  margin-top: 32px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+footer .quote {
+  font-size: 0.9rem;
+  color: var(--green-light);
+  font-style: italic;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+footer .disclaimer {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <span class="badge">REALITY CHECK・無料診断</span>
+    <h1>🎮 eスポーツ プロになれる<br>確率 現実診断</h1>
+    <p class="subtitle">夢と現実のギャップを笑いで乗り越える</p>
+  </header>
+
+  <!-- Input screen -->
+  <div id="inputScreen">
+
+    <!-- STEP 1: Game -->
+    <div class="card">
+      <h2><span class="step-num">1</span>競技タイトルを選ぶ</h2>
+      <div class="game-grid" id="gameGrid"></div>
+    </div>
+
+    <!-- STEP 2: Rank -->
+    <div class="card">
+      <h2><span class="step-num">2</span>現在のランクを選ぶ</h2>
+      <div class="rank-grid" id="rankGrid"></div>
+    </div>
+
+    <!-- STEP 3: Practice time -->
+    <div class="card">
+      <h2><span class="step-num">3</span>1日の平均練習時間</h2>
+      <div class="opt-grid" id="practiceOpts">
+        <button type="button" class="opt-btn" data-key="lt1">〜1時間<br><small>趣味レベル</small></button>
+        <button type="button" class="opt-btn" data-key="1to2">1〜2時間</button>
+        <button type="button" class="opt-btn active" data-key="2to4">2〜4時間</button>
+        <button type="button" class="opt-btn" data-key="4to6">4〜6時間<br><small>セミプロ</small></button>
+        <button type="button" class="opt-btn full" data-key="gt6">6時間以上<br><small>フルコミット</small></button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Age -->
+    <div class="card">
+      <h2><span class="step-num">4</span>現在の年齢</h2>
+      <div class="opt-grid" id="ageOpts">
+        <button type="button" class="opt-btn" data-key="lt10">10歳以下</button>
+        <button type="button" class="opt-btn" data-key="11to14">11〜14歳</button>
+        <button type="button" class="opt-btn" data-key="15to17">15〜17歳</button>
+        <button type="button" class="opt-btn active" data-key="18to20">18〜20歳</button>
+        <button type="button" class="opt-btn" data-key="21to24">21〜24歳</button>
+        <button type="button" class="opt-btn" data-key="25to29">25〜29歳</button>
+        <button type="button" class="opt-btn" data-key="gt30">30歳以上</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Additional -->
+    <div class="card">
+      <h2><span class="step-num">5</span>追加情報（精度UP・任意）</h2>
+      <div class="check-list" id="extraList">
+        <label class="check-item" data-key="tournament">
+          <div class="check-mark"></div>
+          <div>📺 大会出場経験がある</div>
+        </label>
+        <label class="check-item" data-key="team">
+          <div class="check-mark"></div>
+          <div>👥 チームやスクリム相手がいる</div>
+        </label>
+        <label class="check-item" data-key="analysis">
+          <div class="check-mark"></div>
+          <div>📊 自分のプレイを録画・分析している</div>
+        </label>
+        <label class="check-item" data-key="coach">
+          <div class="check-mark"></div>
+          <div>🎓 プロゲーマー・コーチに習ったことがある</div>
+        </label>
+        <label class="check-item" data-key="env6h">
+          <div class="check-mark"></div>
+          <div>💪 1日6時間以上練習できる環境がある</div>
+        </label>
+        <label class="check-item" data-key="overseas">
+          <div class="check-mark"></div>
+          <div>🌍 海外サーバーでも通用するレベルだと思う</div>
+        </label>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calcBtn">🎯 確率を計算する</button>
+  </div>
+
+  <!-- Loading screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="card">
+      <div class="scan-text">SCANNING YOUR DATA...</div>
+      <div class="scan-bar-wrap"><div class="scan-bar-fill" id="scanFill"></div></div>
+      <div class="scan-detail">確率算出中...プロゲーマー統計データと照合</div>
+    </div>
+  </div>
+
+  <!-- Result screen -->
+  <div class="result-screen" id="resultScreen">
+    <div id="resultContent"></div>
+
+    <div class="share-row">
+      <button class="share-btn copy" id="copyBtn">📋 結果コピー</button>
+      <button class="share-btn x" id="xBtn">𝕏 でシェア</button>
+    </div>
+    <button class="retry-btn" id="retryBtn">↺ もう一度診断する</button>
+  </div>
+
+  <footer>
+    <div class="quote">
+      0.001% は 0% じゃない。<br>
+      実際にプロになった人は、全員一度は 0.001% だった。
+    </div>
+    <div class="disclaimer">
+      ※ 本確率はゲーム人口・プロ人口の公開データを参考にしたエンタメ目的の参考値です。<br>
+      ※ 実際のプロ輩出確率はタイトル・地域・時期により異なります。<br>
+      ※ 諦めることを推奨するツールではありません。<br>
+      ※ 「現実を知った上で夢を追う人が一番強い」が本ツールの理念です。
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+'use strict';
+
+// ===== Data =====
+const GAMES = {
+  valorant: {
+    name: 'VALORANT', icon: '🎯',
+    ranks: [
+      { name: 'アイアン',     base: 0.001, color: '#92400e' },
+      { name: 'ブロンズ',     base: 0.001, color: '#a16207' },
+      { name: 'シルバー',     base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',     base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',     base: 0.002, color: '#67e8f9' },
+      { name: 'ダイヤ',       base: 0.005, color: '#60a5fa' },
+      { name: 'アセンダント', base: 0.02,  color: '#a78bfa' },
+      { name: 'イモータル',   base: 0.1,   color: '#c084fc' },
+      { name: 'レディアント', base: 0.5,   color: '#f87171' },
+    ],
+  },
+  apex: {
+    name: 'Apex Legends', icon: '🔫',
+    ranks: [
+      { name: 'ブロンズ',    base: 0.001, color: '#a16207' },
+      { name: 'シルバー',    base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',    base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',    base: 0.002, color: '#67e8f9' },
+      { name: 'ダイヤ',      base: 0.01,  color: '#60a5fa' },
+      { name: 'マスター',    base: 0.05,  color: '#a78bfa' },
+      { name: 'プレデター',  base: 0.3,   color: '#f87171' },
+    ],
+  },
+  lol: {
+    name: 'League of Legends', icon: '⚔️',
+    ranks: [
+      { name: 'アイアン',         base: 0.001, color: '#92400e' },
+      { name: 'ブロンズ',         base: 0.001, color: '#a16207' },
+      { name: 'シルバー',         base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',         base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',         base: 0.002, color: '#67e8f9' },
+      { name: 'エメラルド',       base: 0.003, color: '#34d399' },
+      { name: 'ダイヤ',           base: 0.008, color: '#60a5fa' },
+      { name: 'マスター',         base: 0.05,  color: '#a78bfa' },
+      { name: 'グランドマスター', base: 0.2,   color: '#c084fc' },
+      { name: 'チャレンジャー',   base: 0.6,   color: '#f87171' },
+    ],
+  },
+  fortnite: {
+    name: 'フォートナイト', icon: '🏆',
+    ranks: [
+      { name: 'オープン',       base: 0.001, color: '#9ca3af' },
+      { name: 'コンテンダー',   base: 0.005, color: '#60a5fa' },
+      { name: 'チャンピオン',   base: 0.05,  color: '#a78bfa' },
+      { name: '大会出場経験',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+  fifa: {
+    name: 'FIFA / EA FC', icon: '⚽',
+    ranks: [
+      { name: '初心者',      base: 0.001, color: '#9ca3af' },
+      { name: '中級者',      base: 0.001, color: '#fbbf24' },
+      { name: '上位10%',     base: 0.005, color: '#60a5fa' },
+      { name: '上位1%',      base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',    base: 0.3,   color: '#f87171' },
+    ],
+  },
+  shadowverse: {
+    name: 'Shadowverse/HS', icon: '🃏',
+    ranks: [
+      { name: '初心者',     base: 0.001, color: '#9ca3af' },
+      { name: '中級者',     base: 0.001, color: '#fbbf24' },
+      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
+      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+  fighting: {
+    name: 'スト6/格ゲー全般', icon: '🥊',
+    ranks: [
+      { name: '初心者',     base: 0.001, color: '#9ca3af' },
+      { name: '中級者',     base: 0.001, color: '#fbbf24' },
+      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
+      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+  fps: {
+    name: 'その他FPS', icon: '🎮',
+    ranks: [
+      { name: '初心者',     base: 0.001, color: '#9ca3af' },
+      { name: '中級者',     base: 0.001, color: '#fbbf24' },
+      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
+      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+  other: {
+    name: 'その他', icon: '🎮',
+    ranks: [
+      { name: '初心者',     base: 0.001, color: '#9ca3af' },
+      { name: '中級者',     base: 0.001, color: '#fbbf24' },
+      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
+      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+};
+
+const PRACTICE_MULT = {
+  lt1:   { mult: 0.1, label: '〜1時間' },
+  '1to2':{ mult: 0.3, label: '1〜2時間' },
+  '2to4':{ mult: 0.6, label: '2〜4時間' },
+  '4to6':{ mult: 1.0, label: '4〜6時間' },
+  gt6:   { mult: 1.5, label: '6時間以上' },
+};
+
+const AGE_MULT = {
+  lt10:    { mult: 2.0, label: '10歳以下', score: 100 },
+  '11to14':{ mult: 1.8, label: '11〜14歳', score: 95 },
+  '15to17':{ mult: 1.5, label: '15〜17歳', score: 90 },
+  '18to20':{ mult: 1.2, label: '18〜20歳', score: 80 },
+  '21to24':{ mult: 1.0, label: '21〜24歳', score: 65 },
+  '25to29':{ mult: 0.7, label: '25〜29歳', score: 45 },
+  gt30:    { mult: 0.4, label: '30歳以上', score: 25 },
+};
+
+const EXTRA = {
+  tournament: { mult: 1.3, label: '大会出場経験' },
+  team:       { mult: 1.2, label: 'チーム・スクリム' },
+  analysis:   { mult: 1.1, label: '録画・分析' },
+  coach:      { mult: 1.2, label: 'コーチ経験' },
+  env6h:      { mult: 1.1, label: '6時間環境' },
+  overseas:   { mult: 1.4, label: '海外通用' },
+};
+
+// ===== State =====
+const state = {
+  game: 'valorant',
+  rankIdx: 0,
+  practice: '2to4',
+  age: '18to20',
+  extras: new Set(),
+};
+
+const $ = id => document.getElementById(id);
+
+// ===== Setup =====
+function setupGames() {
+  const grid = $('gameGrid');
+  Object.entries(GAMES).forEach(([key, g]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'game-card' + (key === state.game ? ' active' : '');
+    btn.dataset.key = key;
+    btn.innerHTML = `<span class="icon">${g.icon}</span><div class="name">${g.name}</div>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.game-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.game = key;
+      state.rankIdx = 0;
+      renderRanks();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function renderRanks() {
+  const grid = $('rankGrid');
+  grid.innerHTML = '';
+  const ranks = GAMES[state.game].ranks;
+  ranks.forEach((r, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rank-btn' + (idx === state.rankIdx ? ' active' : '');
+    btn.style.setProperty('--rank-color', r.color);
+    btn.dataset.idx = idx;
+    btn.textContent = r.name;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rank-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.rankIdx = idx;
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function setupOpts(containerId, stateKey) {
+  document.querySelectorAll(`#${containerId} .opt-btn`).forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll(`#${containerId} .opt-btn`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[stateKey] = btn.dataset.key;
+    });
+  });
+}
+
+function setupExtras() {
+  document.querySelectorAll('#extraList .check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const key = item.dataset.key;
+      if (state.extras.has(key)) {
+        state.extras.delete(key);
+        item.classList.remove('active');
+      } else {
+        state.extras.add(key);
+        item.classList.add('active');
+      }
+    });
+  });
+}
+
+setupGames();
+renderRanks();
+setupOpts('practiceOpts', 'practice');
+setupOpts('ageOpts', 'age');
+setupExtras();
+
+// ===== Probability calculation =====
+function calcProbability(s = state) {
+  const game = GAMES[s.game];
+  const rank = game.ranks[s.rankIdx];
+  let prob = rank.base;
+  prob *= PRACTICE_MULT[s.practice].mult;
+  prob *= AGE_MULT[s.age].mult;
+  s.extras.forEach(e => { prob *= EXTRA[e].mult; });
+  return Math.max(0.0009, Math.min(99, prob));
+}
+
+function formatProb(p) {
+  if (p < 0.001) return '0.001%未満';
+  if (p < 0.01) return p.toFixed(4) + '%';
+  if (p < 0.1) return p.toFixed(3) + '%';
+  if (p < 1) return p.toFixed(2) + '%';
+  if (p < 10) return p.toFixed(1) + '%';
+  return Math.round(p) + '%';
+}
+
+function getProbColor(p) {
+  if (p < 0.001) return '#ef4444';
+  if (p < 0.01) return '#fb923c';
+  if (p < 0.1) return '#facc15';
+  if (p < 1) return '#22c55e';
+  return '#ffd54a';
+}
+
+function getProbComment(p) {
+  if (p < 0.001) return '💀 現実は厳しい…';
+  if (p < 0.01) return '😱 かなり狭き門';
+  if (p < 0.1) return '🤔 挑戦的な確率';
+  if (p < 1) return '😌 現実的に目指せる';
+  return '✨ かなりの実力者';
+}
+
+function getComparisons(p) {
+  if (p >= 1) {
+    return {
+      title: '✨ 同じ確率のこと（現実的に目指せる）',
+      items: [
+        '💪 これは現実的にあり得る数字です',
+        '🎮 あなたは本気で目指せる位置にいます',
+        '🔥 努力次第で十分到達できる範囲',
+      ],
+    };
+  }
+  if (p >= 0.1) {
+    return {
+      title: '🎯 同じ確率のこと（高校生の本気で射程内）',
+      items: [
+        '🎯 1学年に1人プロが出る学校に通っている確率',
+        '📈 今やってる副業が独立できるレベルになる確率',
+        '🏆 高校生の本気で県大会優勝する確率',
+      ],
+    };
+  }
+  if (p >= 0.01) {
+    return {
+      title: '🎲 同じ確率のこと（かなり挑戦的）',
+      items: [
+        '🎲 サイコロで同じ目を3回連続で出す確率',
+        '🏆 一般人がオリンピックに出る確率',
+        '📈 何も知らずに選んだ株が10倍になる確率',
+      ],
+    };
+  }
+  if (p >= 0.001) {
+    return {
+      title: '💫 同じ確率のこと（運も必要）',
+      items: [
+        '💫 流れ星を3回連続で見る確率',
+        '🎰 スロットで大当たりを2回連続で出す確率',
+        '🌩️ 一生のうちに雷に打たれる確率',
+      ],
+    };
+  }
+  return {
+    title: '🌠 同じ確率のこと（奇跡レベル）',
+    items: [
+      '🌠 隕石が自分の家に落ちる確率',
+      '🎰 宝くじで1等が当たる確率の数倍下',
+      '🦄 でも、毎日練習すれば必ず確率は上がる',
+    ],
+  };
+}
+
+// ===== Scores for radar =====
+function getScores(s = state) {
+  const game = GAMES[s.game];
+  const rankIdx = s.rankIdx;
+  const rankCount = game.ranks.length;
+
+  // スキル: ランクの相対位置
+  const skill = Math.round((rankIdx / (rankCount - 1)) * 100);
+  // 練習量
+  const practiceScore = { lt1: 15, '1to2': 35, '2to4': 60, '4to6': 85, gt6: 100 }[s.practice];
+  // 年齢アドバンテージ
+  const ageScore = AGE_MULT[s.age].score;
+  // 環境（追加情報の数）
+  const envScore = Math.min(100, s.extras.size * 18 + 10);
+  // ポテンシャル
+  const potential = Math.round((skill + practiceScore + ageScore + envScore) / 4);
+
+  return {
+    skill, practice: practiceScore, age: ageScore, env: envScore, potential,
+    pro: { skill: 100, practice: 95, age: 85, env: 95, potential: 95 },
+  };
+}
+
+// ===== Type judgment =====
+function getProGamerType(s, scores) {
+  const skillHigh = scores.skill >= 70;
+  const skillMid = scores.skill >= 40;
+  const ageYoung = scores.age >= 80;
+  const ageOld = scores.age < 60;
+  const practiceHigh = scores.practice >= 60;
+  const practiceLow = scores.practice < 40;
+  const hasExperience = s.extras.size >= 2;
+
+  if (skillHigh && ageYoung && practiceLow) {
+    return {
+      icon: '🔥', name: '天才肌の原石',
+      desc: '才能はある。でも練習量が足りない。<br>今の2倍練習したら別人になる可能性を秘めている。',
+    };
+  }
+  if (skillMid && practiceHigh && hasExperience) {
+    return {
+      icon: '⚡', name: '努力の鬼',
+      desc: '才能じゃなく努力で来た人。<br>この積み上げ方でいける人が実際にいる。続けることが最大の武器。',
+    };
+  }
+  if (skillHigh && ageOld && hasExperience) {
+    return {
+      icon: '🧊', name: '晩成型の実力者',
+      desc: '年齢はハンデかもしれない。<br>でも経験値は若手にない武器になる。<br>コーチ・解説・配信という道も現実にある。',
+    };
+  }
+  return {
+    icon: '🌱', name: '夢の入口に立ったばかり',
+    desc: '今は確率が低くても、<br>毎日1時間練習を1年続けると<br>確率が変わるのを自分で証明できる。',
+  };
+}
+
+// ===== Improvements =====
+function getImprovements(p) {
+  const items = [];
+
+  // 練習時間UP
+  if (state.practice !== 'gt6') {
+    const idx = ['lt1', '1to2', '2to4', '4to6', 'gt6'].indexOf(state.practice);
+    const nextKey = ['lt1', '1to2', '2to4', '4to6', 'gt6'][Math.min(idx + 1, 4)];
+    if (nextKey !== state.practice) {
+      const newState = { ...state, extras: state.extras, practice: nextKey };
+      const newP = calcProbability(newState);
+      const mult = (newP / p);
+      items.push({
+        title: `練習時間を「${PRACTICE_MULT[state.practice].label}」→「${PRACTICE_MULT[nextKey].label}」に増やす`,
+        from: p, to: newP, mult: mult,
+      });
+    }
+  }
+
+  // 録画・分析
+  if (!state.extras.has('analysis')) {
+    const newExtras = new Set(state.extras);
+    newExtras.add('analysis');
+    const newState = { ...state, extras: newExtras };
+    const newP = calcProbability(newState);
+    items.push({
+      title: '自分のプレイを録画・分析する習慣を始める',
+      from: p, to: newP, mult: (newP / p),
+    });
+  }
+
+  // チーム・スクリム
+  if (!state.extras.has('team')) {
+    const newExtras = new Set(state.extras);
+    newExtras.add('team');
+    const newState = { ...state, extras: newExtras };
+    const newP = calcProbability(newState);
+    items.push({
+      title: 'チームを組んでスクリムを定期的にやる',
+      from: p, to: newP, mult: (newP / p),
+    });
+  }
+
+  // コーチ
+  if (!state.extras.has('coach')) {
+    const newExtras = new Set(state.extras);
+    newExtras.add('coach');
+    const newState = { ...state, extras: newExtras };
+    const newP = calcProbability(newState);
+    items.push({
+      title: 'プロ・コーチに教わる（1回でも効果あり）',
+      from: p, to: newP, mult: (newP / p),
+    });
+  }
+
+  // 大会出場
+  if (!state.extras.has('tournament')) {
+    const newExtras = new Set(state.extras);
+    newExtras.add('tournament');
+    const newState = { ...state, extras: newExtras };
+    const newP = calcProbability(newState);
+    items.push({
+      title: '大会・公式戦に出場経験を積む',
+      from: p, to: newP, mult: (newP / p),
+    });
+  }
+
+  // Sort by mult descending and return top 3
+  items.sort((a, b) => b.mult - a.mult);
+  return items.slice(0, 3);
+}
+
+// ===== Radar chart =====
+function drawRadar(canvas, scores) {
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+  ctx.scale(dpr, dpr);
+  const w = cssW, h = cssH;
+  const cx = w / 2, cy = h / 2;
+  const r = Math.min(w, h) / 2 - 30;
+
+  const axes = ['スキル', '練習量', '年齢', '環境', 'ポテンシャル'];
+  const userVals = [scores.skill, scores.practice, scores.age, scores.env, scores.potential];
+  const proVals = [scores.pro.skill, scores.pro.practice, scores.pro.age, scores.pro.env, scores.pro.potential];
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid (5 levels)
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  for (let level = 1; level <= 5; level++) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+      const x = cx + Math.cos(ang) * r * (level / 5);
+      const y = cy + Math.sin(ang) * r * (level / 5);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+    ctx.stroke();
+  }
+
+  // Pro polygon (gold)
+  ctx.fillStyle = 'rgba(255,213,74,0.15)';
+  ctx.strokeStyle = 'rgba(255,213,74,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+    const v = proVals[i] / 100;
+    const x = cx + Math.cos(ang) * r * v;
+    const y = cy + Math.sin(ang) * r * v;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // User polygon (green)
+  ctx.fillStyle = 'rgba(34,197,94,0.35)';
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+    const v = userVals[i] / 100;
+    const x = cx + Math.cos(ang) * r * v;
+    const y = cy + Math.sin(ang) * r * v;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#f0f0f0';
+  ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+    const lx = cx + Math.cos(ang) * (r + 18);
+    const ly = cy + Math.sin(ang) * (r + 18);
+    ctx.fillText(axes[i], lx, ly);
+  }
+}
+
+// ===== Reality facts =====
+const REALITY_FACTS = [
+  {
+    tag: '0.005%',
+    text: '国内プロゲーマーは推定 <strong>1,000〜3,000人</strong>。ゲーム人口約5,000万人のうち、プロになれるのは <strong>0.004〜0.006%</strong>。',
+  },
+  {
+    tag: '10代',
+    text: 'プロになった人の多くは <strong>10代前半から始め</strong>、1日<strong>8時間以上</strong>練習していた時期がある。',
+  },
+  {
+    tag: '5-10年',
+    text: 'プロゲーマーの現役期間は平均 <strong>5〜10年</strong>。引退後のキャリアを今から考えている人が長く活躍できる。',
+  },
+];
+
+// ===== Calc button =====
+$('calcBtn').addEventListener('click', () => {
+  $('inputScreen').style.display = 'none';
+  $('loadingScreen').classList.add('show');
+  $('scanFill').classList.remove('fill');
+  setTimeout(() => $('scanFill').classList.add('fill'), 50);
+  setTimeout(showResult, 3100);
+});
+
+// ===== Show result =====
+function showResult() {
+  $('loadingScreen').classList.remove('show');
+
+  const prob = calcProbability();
+  const game = GAMES[state.game];
+  const rank = game.ranks[state.rankIdx];
+  const scores = getScores();
+  const compare = getComparisons(prob);
+  const type = getProGamerType(state, scores);
+  const improvements = getImprovements(prob);
+
+  const probColor = getProbColor(prob);
+  const probComment = getProbComment(prob);
+  const flashClass = prob < 0.001 ? 'flash' : '';
+
+  let html = `
+    <div class="main-prob ${flashClass}" style="--prob-color:${probColor};">
+      <div class="label-top">あなたが <strong>${game.icon} ${game.name}</strong> でプロになれる確率…</div>
+      <div class="prob-num" id="probNum">0.000%</div>
+      <div class="prob-unit">${rank.name} / 1日${PRACTICE_MULT[state.practice].label} / ${AGE_MULT[state.age].label}</div>
+      <div class="prob-comment">${probComment}</div>
+    </div>
+
+    <div class="compare-card">
+      <h3>${compare.title}</h3>
+      <ul class="compare-list">
+        ${compare.items.map((c, i) => `<li style="animation-delay:${i*0.15}s;">${c}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="section-title">📊 あなたの「プロへの距離」</div>
+    <div class="radar-card">
+      <h3>レーダーチャート分析</h3>
+      <div class="radar-wrap"><canvas id="radar"></canvas></div>
+      <div class="radar-legend">
+        <span><span class="legend-dot you"></span>あなた</span>
+        <span><span class="legend-dot pro"></span>プロ基準</span>
+      </div>
+    </div>
+
+    <div class="section-title">🎯 確率を上げる「今週できること」</div>
+    <div class="improve-list">
+      ${improvements.map((imp, i) => `
+        <div class="improve-item" style="animation-delay:${i*0.12}s;">
+          <div class="num">${i+1}</div>
+          <div class="content">
+            <div class="title">${imp.title}</div>
+            <div class="effect">
+              確率: <span>${formatProb(imp.from)}</span> <span class="arrow">→</span> <span>${formatProb(imp.to)}</span><br>
+              (<span class="multiplier">${imp.mult.toFixed(1)}倍</span>に上がる)
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-title">🎮 あなたの「プロゲーマータイプ」判定</div>
+    <div class="type-card">
+      <div class="type-icon">${type.icon}</div>
+      <div class="type-name">${type.name}</div>
+      <div class="type-desc">${type.desc}</div>
+    </div>
+
+    <div class="section-title">📊 プロを目指すなら知っておくべき現実</div>
+    <div class="reality-list">
+      ${REALITY_FACTS.map(f => `
+        <div class="reality-item">
+          <span class="num-tag">${f.tag}</span>${f.text}
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="encourage-card">
+      <div class="quote">0.001% は 0% じゃない。</div>
+      <div class="body">
+        実際にプロになった人は<br>
+        <strong>全員、一度は 0.001%</strong> だった。<br><br>
+        今日練習した1時間が<br>
+        <strong>その確率を変える</strong>。
+      </div>
+    </div>
+  `;
+
+  $('resultContent').innerHTML = html;
+  $('resultScreen').classList.add('show');
+
+  // Animate probability number
+  animateProb($('probNum'), prob);
+
+  // Draw radar after layout
+  setTimeout(() => {
+    const canvas = $('radar');
+    if (canvas) drawRadar(canvas, scores);
+  }, 100);
+
+  // Save for share
+  $('resultContent').dataset.prob = prob;
+  $('resultContent').dataset.game = game.name;
+  $('resultContent').dataset.rank = rank.name;
+  $('resultContent').dataset.practice = PRACTICE_MULT[state.practice].label;
+  $('resultContent').dataset.comment = compare.items[0] || '';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function animateProb(el, target) {
+  const duration = 1500;
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = formatProb(target * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = formatProb(target);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== Retry =====
+$('retryBtn').addEventListener('click', () => {
+  $('resultScreen').classList.remove('show');
+  $('inputScreen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ===== Share =====
+function buildShareText() {
+  const c = $('resultContent');
+  const prob = parseFloat(c.dataset.prob);
+  return `eスポーツプロになれる確率診断した🎮
+
+${c.dataset.game}・${c.dataset.rank}
+1日${c.dataset.practice}練習
+
+結果：${formatProb(prob)}
+
+${c.dataset.comment}
+
+でも諦めない
+
+↓あなたの確率も診断して（無料）
+https://example.com/
+
+#eスポーツ #プロゲーマー #${c.dataset.game.replace(/[\s\/]/g,'')}`;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('📋 コピーしました！');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 コピーしました！'); }
+    catch (err) { showToast('コピーに失敗しました'); }
+    document.body.removeChild(ta);
+  }
+}
+
+$('copyBtn').addEventListener('click', () => copyText(buildShareText()));
+$('xBtn').addEventListener('click', () => {
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(buildShareText()), '_blank', 'noopener');
+});
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+</script>
+
+</body>
+</html>
