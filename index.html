@@ -919,9 +919,11 @@ footer .disclaimer {
 'use strict';
 
 // ===== Data =====
+// 各ゲームの公式ランク構成（2026年5月現在・ウェブ検索で確認済み）
 const GAMES = {
   valorant: {
     name: 'VALORANT', icon: '🎯',
+    // 9ランク（アイアン〜レディアント、各3ティア・Radiantのみティアなし）
     ranks: [
       { name: 'アイアン',     base: 0.001, color: '#92400e' },
       { name: 'ブロンズ',     base: 0.001, color: '#a16207' },
@@ -936,7 +938,9 @@ const GAMES = {
   },
   apex: {
     name: 'Apex Legends', icon: '🔫',
+    // 8ランク（ルーキー〜プレデター）
     ranks: [
+      { name: 'ルーキー',    base: 0.001, color: '#71717a' },
       { name: 'ブロンズ',    base: 0.001, color: '#a16207' },
       { name: 'シルバー',    base: 0.001, color: '#9ca3af' },
       { name: 'ゴールド',    base: 0.001, color: '#fbbf24' },
@@ -947,7 +951,8 @@ const GAMES = {
     ],
   },
   lol: {
-    name: 'League of Legends', icon: '⚔️',
+    name: 'LoL', icon: '⚔️',
+    // 10ランク（アイアン〜チャレンジャー）
     ranks: [
       { name: 'アイアン',         base: 0.001, color: '#92400e' },
       { name: 'ブロンズ',         base: 0.001, color: '#a16207' },
@@ -963,61 +968,95 @@ const GAMES = {
   },
   fortnite: {
     name: 'フォートナイト', icon: '🏆',
+    // 8ランク（ブロンズ〜アンリアル・Chapter 5以降）
     ranks: [
-      { name: 'オープン',       base: 0.001, color: '#9ca3af' },
-      { name: 'コンテンダー',   base: 0.005, color: '#60a5fa' },
-      { name: 'チャンピオン',   base: 0.05,  color: '#a78bfa' },
-      { name: '大会出場経験',   base: 0.3,   color: '#f87171' },
+      { name: 'ブロンズ',       base: 0.001, color: '#a16207' },
+      { name: 'シルバー',       base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',       base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',       base: 0.002, color: '#67e8f9' },
+      { name: 'ダイヤモンド',   base: 0.008, color: '#60a5fa' },
+      { name: 'エリート',       base: 0.03,  color: '#a78bfa' },
+      { name: 'チャンピオン',   base: 0.15,  color: '#c084fc' },
+      { name: 'アンリアル',     base: 0.5,   color: '#f87171' },
     ],
   },
   fifa: {
-    name: 'FIFA / EA FC', icon: '⚽',
+    name: 'EA FC', icon: '⚽',
+    // 11段階（Division Rivals: Div 10〜1 + Elite Division）
     ranks: [
-      { name: '初心者',      base: 0.001, color: '#9ca3af' },
-      { name: '中級者',      base: 0.001, color: '#fbbf24' },
-      { name: '上位10%',     base: 0.005, color: '#60a5fa' },
-      { name: '上位1%',      base: 0.05,  color: '#a78bfa' },
-      { name: '上位0.1%',    base: 0.3,   color: '#f87171' },
+      { name: 'Div 10',         base: 0.001, color: '#92400e' },
+      { name: 'Div 9',          base: 0.001, color: '#a16207' },
+      { name: 'Div 8',          base: 0.001, color: '#9ca3af' },
+      { name: 'Div 7',          base: 0.001, color: '#9ca3af' },
+      { name: 'Div 6',          base: 0.001, color: '#fbbf24' },
+      { name: 'Div 5',          base: 0.001, color: '#fbbf24' },
+      { name: 'Div 4',          base: 0.002, color: '#67e8f9' },
+      { name: 'Div 3',          base: 0.005, color: '#60a5fa' },
+      { name: 'Div 2',          base: 0.02,  color: '#a78bfa' },
+      { name: 'Div 1',          base: 0.1,   color: '#c084fc' },
+      { name: 'Elite Div',      base: 0.5,   color: '#f87171' },
     ],
   },
   shadowverse: {
-    name: 'Shadowverse/HS', icon: '🃏',
+    name: 'Shadowverse: WB', icon: '🃏',
+    // 8ランク（ビギナー〜グランドマスター）※Shadowverse: Worlds Beyond
     ranks: [
-      { name: '初心者',     base: 0.001, color: '#9ca3af' },
-      { name: '中級者',     base: 0.001, color: '#fbbf24' },
-      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
-      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
-      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+      { name: 'ビギナー',         base: 0.001, color: '#71717a' },
+      { name: 'D',                base: 0.001, color: '#92400e' },
+      { name: 'C',                base: 0.001, color: '#a16207' },
+      { name: 'B',                base: 0.001, color: '#9ca3af' },
+      { name: 'A',                base: 0.001, color: '#fbbf24' },
+      { name: 'AA',               base: 0.003, color: '#67e8f9' },
+      { name: 'マスター',         base: 0.03,  color: '#a78bfa' },
+      { name: 'グランドマスター', base: 0.3,   color: '#f87171' },
     ],
   },
-  fighting: {
-    name: 'スト6/格ゲー全般', icon: '🥊',
+  hearthstone: {
+    name: 'Hearthstone', icon: '♠️',
+    // 6ランク（ブロンズ〜レジェンド・各10段階）
     ranks: [
-      { name: '初心者',     base: 0.001, color: '#9ca3af' },
-      { name: '中級者',     base: 0.001, color: '#fbbf24' },
-      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
-      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
-      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+      { name: 'ブロンズ',     base: 0.001, color: '#a16207' },
+      { name: 'シルバー',     base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',     base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',     base: 0.002, color: '#67e8f9' },
+      { name: 'ダイヤモンド', base: 0.01,  color: '#60a5fa' },
+      { name: 'レジェンド',   base: 0.3,   color: '#f87171' },
+    ],
+  },
+  sf6: {
+    name: 'スト6 / 格ゲー', icon: '🥊',
+    // 8ランク（ルーキー〜マスター・各5段階）※Street Fighter 6 公式
+    ranks: [
+      { name: 'ルーキー',     base: 0.001, color: '#71717a' },
+      { name: 'アイアン',     base: 0.001, color: '#92400e' },
+      { name: 'ブロンズ',     base: 0.001, color: '#a16207' },
+      { name: 'シルバー',     base: 0.001, color: '#9ca3af' },
+      { name: 'ゴールド',     base: 0.001, color: '#fbbf24' },
+      { name: 'プラチナ',     base: 0.003, color: '#67e8f9' },
+      { name: 'ダイヤモンド', base: 0.01,  color: '#60a5fa' },
+      { name: 'マスター',     base: 0.15,  color: '#f87171' },
     ],
   },
   fps: {
     name: 'その他FPS', icon: '🎮',
+    // 汎用FPS（CS2・OW2など）— 5段階
     ranks: [
-      { name: '初心者',     base: 0.001, color: '#9ca3af' },
-      { name: '中級者',     base: 0.001, color: '#fbbf24' },
-      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
-      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
-      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+      { name: '初心者',       base: 0.001, color: '#92400e' },
+      { name: '中級者',       base: 0.001, color: '#9ca3af' },
+      { name: '上級者',       base: 0.002, color: '#fbbf24' },
+      { name: '上位1%',       base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',     base: 0.3,   color: '#f87171' },
     ],
   },
   other: {
     name: 'その他', icon: '🎮',
+    // カスタム（任意ゲーム）— 5段階
     ranks: [
-      { name: '初心者',     base: 0.001, color: '#9ca3af' },
-      { name: '中級者',     base: 0.001, color: '#fbbf24' },
-      { name: '上位10%',    base: 0.005, color: '#60a5fa' },
-      { name: '上位1%',     base: 0.05,  color: '#a78bfa' },
-      { name: '上位0.1%',   base: 0.3,   color: '#f87171' },
+      { name: '初心者',       base: 0.001, color: '#92400e' },
+      { name: '中級者',       base: 0.001, color: '#9ca3af' },
+      { name: '上級者',       base: 0.002, color: '#fbbf24' },
+      { name: '上位1%',       base: 0.05,  color: '#a78bfa' },
+      { name: '上位0.1%',     base: 0.3,   color: '#f87171' },
     ],
   },
 };
